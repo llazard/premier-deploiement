@@ -32,7 +32,7 @@ app.post('/api/login', async (req, res) => {
 
 app.get('/api/gifts', requireAuth, async (req, res) => {
   const { rows } = await pool.query(
-    'SELECT id, label FROM gifts WHERE user_id = $1 ORDER BY created_at',
+    'SELECT id, label, recipient FROM gifts WHERE user_id = $1 ORDER BY created_at',
     [req.user.id],
   );
   res.json(rows);
@@ -40,12 +40,13 @@ app.get('/api/gifts', requireAuth, async (req, res) => {
 
 app.post('/api/gifts', requireAuth, async (req, res) => {
   const label = (req.body.label || '').trim();
+  const recipient = (req.body.recipient || '').trim() || null;
   if (!label) {
     return res.status(400).json({ error: 'Le cadeau est vide' });
   }
   const { rows } = await pool.query(
-    'INSERT INTO gifts (user_id, label) VALUES ($1, $2) RETURNING id, label',
-    [req.user.id, label],
+    'INSERT INTO gifts (user_id, label, recipient) VALUES ($1, $2, $3) RETURNING id, label, recipient',
+    [req.user.id, label, recipient],
   );
   res.status(201).json(rows[0]);
 });

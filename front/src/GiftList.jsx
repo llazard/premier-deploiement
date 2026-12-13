@@ -4,6 +4,7 @@ import { request } from './api.js';
 export default function GiftList({ session, onLogout }) {
   const [gifts, setGifts] = useState([]);
   const [label, setLabel] = useState('');
+  const [recipient, setRecipient] = useState('');
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -16,9 +17,10 @@ export default function GiftList({ session, onLogout }) {
     event.preventDefault();
     setError('');
     try {
-      const gift = await request('/api/gifts', { token: session.token, body: { label } });
+      const gift = await request('/api/gifts', { token: session.token, body: { label, recipient } });
       setGifts([...gifts, gift]);
       setLabel('');
+      setRecipient('');
     } catch (err) {
       setError(err.message);
     }
@@ -31,11 +33,15 @@ export default function GiftList({ session, onLogout }) {
       <h2>Ma liste de cadeaux de Noël</h2>
       <ul>
         {gifts.map((gift) => (
-          <li key={gift.id}>{gift.label}</li>
+          <li key={gift.id}>
+            {gift.label}
+            {gift.recipient && <span className="recipient"> pour {gift.recipient}</span>}
+          </li>
         ))}
       </ul>
       <form className="add" onSubmit={add}>
         <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Un cadeau" aria-label="Cadeau" required />
+        <input value={recipient} onChange={(e) => setRecipient(e.target.value)} placeholder="Pour qui" aria-label="Pour qui" />
         <button type="submit">Ajouter</button>
       </form>
       {error && <p className="error">{error}</p>}
