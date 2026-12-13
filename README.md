@@ -82,6 +82,9 @@ Variables d'environnement :
 | Publish Directory | `dist` |
 | `VITE_API_URL` | l'URL de l'API, sans `/` final |
 
+Pas de `NODE_ENV=production` sur le front : `npm ci` sauterait les `devDependencies`, donc
+Vite, et le build échouerait.
+
 ### 4. Relier les deux
 
 Sur l'API, ajouter `CORS_ORIGIN` = l'URL du front, sans `/` final, et enregistrer :
