@@ -32,7 +32,8 @@ Les deux comptes se créent avec GitHub. Choisir la même région des deux côt�
 
 ### 1. La base, sur Neon
 
-1. *New Project*, région *AWS Europe Central 1 (Frankfurt)*.
+1. Sur https://console.neon.tech (l'accueil de neon.com ouvre un agent IA) : *New Project*,
+   région *AWS Europe Central 1 (Frankfurt)*.
 2. *Connect* : copier la chaîne de connexion. Elle finit par `?sslmode=require` : la
    connexion à Neon passe obligatoirement par SSL.
 3. Lancer les migrations, créer un compte et lui ajouter la liste, sur la base en ligne, depuis `api/`, sans
