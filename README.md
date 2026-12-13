@@ -83,7 +83,9 @@ Variables d'environnement : les valeurs de `api/.env.production`, `DATABASE_URL`
 | Root Directory | `front` |
 | Build Command | `npm ci && npm run build` |
 | Publish Directory | `dist` |
-| `VITE_API_URL` | l'URL de l'API, sans `/` final, comme dans `front/.env.production` |
+
+*Environment Variables* : `VITE_API_URL` = l'URL de l'API, sans `/` final, comme dans
+`front/.env.production`.
 
 Pas de `NODE_ENV=production` sur le front : `npm ci` sauterait les `devDependencies`, donc
 Vite, et le build échouerait.
