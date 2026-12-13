@@ -16,6 +16,7 @@ cp .env.example .env
 npm ci
 npm run db:migrate                      # crée les tables
 npm run db:create-user -- lucie noel    # crée un compte
+npm run db:seed -- lucie                # ajoute la liste de cadeaux à ce compte
 npm run dev                          # http://localhost:3000/health
 
 cd ../front
@@ -34,18 +35,19 @@ Les deux comptes se créent avec GitHub. Choisir la même région des deux côt�
 1. *New Project*, région *AWS Europe Central 1 (Frankfurt)*.
 2. *Connect* : copier la chaîne de connexion. Elle finit par `?sslmode=require` : la
    connexion à Neon passe obligatoirement par SSL.
-3. Lancer les migrations et créer un compte sur la base en ligne, depuis `api/`, sans
+3. Lancer les migrations, créer un compte et lui ajouter la liste, sur la base en ligne, depuis `api/`, sans
    toucher au `.env` local :
 
    ```bash
    # Git Bash
    DATABASE_URL="<chaîne Neon>" npm run db:migrate
    DATABASE_URL="<chaîne Neon>" npm run db:create-user -- lucie <mot de passe>
+   DATABASE_URL="<chaîne Neon>" npm run db:seed -- lucie
    ```
 
    ```powershell
    # PowerShell
-   $env:DATABASE_URL="<chaîne Neon>"; npm run db:migrate; npm run db:create-user -- lucie <mot de passe>; Remove-Item Env:DATABASE_URL
+   $env:DATABASE_URL="<chaîne Neon>"; npm run db:migrate; npm run db:create-user -- lucie <mot de passe>; npm run db:seed -- lucie; Remove-Item Env:DATABASE_URL
    ```
 
 ### 2. L'API, sur Render
