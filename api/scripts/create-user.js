@@ -1,10 +1,10 @@
-// Creates an account: npm run create-user -- <username> <password>
+// Creates an account: npm run db:create-user -- <username> <password>
 import bcrypt from 'bcryptjs';
 import { pool } from '../src/db.js';
 
 const [username, password] = process.argv.slice(2);
 if (!username || !password) {
-  console.error('Usage: npm run create-user -- <username> <password>');
+  console.error('Usage: npm run db:create-user -- <username> <password>');
   process.exit(1);
 }
 const hash = await bcrypt.hash(password, 10);
