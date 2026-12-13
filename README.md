@@ -14,8 +14,8 @@ docker compose up -d                 # la base, sur le port 5433
 cd api
 cp .env.example .env
 npm ci
-npm run migrate                      # crée les tables
-npm run create-user -- lucie noel    # crée un compte
+npm run db:migrate                      # crée les tables
+npm run db:create-user -- lucie noel    # crée un compte
 npm run dev                          # http://localhost:3000/health
 
 cd ../front
@@ -39,13 +39,13 @@ Les deux comptes se créent avec GitHub. Choisir la même région des deux côt�
 
    ```bash
    # Git Bash
-   DATABASE_URL="<chaîne Neon>" npm run migrate
-   DATABASE_URL="<chaîne Neon>" npm run create-user -- lucie <mot de passe>
+   DATABASE_URL="<chaîne Neon>" npm run db:migrate
+   DATABASE_URL="<chaîne Neon>" npm run db:create-user -- lucie <mot de passe>
    ```
 
    ```powershell
    # PowerShell
-   $env:DATABASE_URL="<chaîne Neon>"; npm run migrate; npm run create-user -- lucie <mot de passe>; Remove-Item Env:DATABASE_URL
+   $env:DATABASE_URL="<chaîne Neon>"; npm run db:migrate; npm run db:create-user -- lucie <mot de passe>; Remove-Item Env:DATABASE_URL
    ```
 
 ### 2. L'API, sur Render
@@ -81,6 +81,9 @@ Variables d'environnement :
 | Build Command | `npm ci && npm run build` |
 | Publish Directory | `dist` |
 | `VITE_API_URL` | l'URL de l'API, sans `/` final |
+
+Pas de `NODE_ENV=production` sur le front : `npm ci` sauterait les `devDependencies`, donc
+Vite, et le build échouerait.
 
 ### 4. Relier les deux
 
