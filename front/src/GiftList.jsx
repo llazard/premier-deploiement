@@ -1,0 +1,45 @@
+import { useEffect, useState } from 'react';
+import { request } from './api.js';
+
+export default function GiftList({ session, onLogout }) {
+  const [gifts, setGifts] = useState([]);
+  const [label, setLabel] = useState('');
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    request('/api/gifts', { token: session.token })
+      .then(setGifts)
+      .catch(() => onLogout());
+  }, [session, onLogout]);
+
+  async function add(event) {
+    event.preventDefault();
+    setError('');
+    try {
+      const gift = await request('/api/gifts', { token: session.token, body: { label } });
+      setGifts([...gifts, gift]);
+      setLabel('');
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  return (
+    <section className="card">
+      <p className="label">En ligne</p>
+      <h1>Félicitations pour ce premier déploiement, {session.username} !</h1>
+      <h2>Ma liste de cadeaux de Noël</h2>
+      <ul>
+        {gifts.map((gift) => (
+          <li key={gift.id}>{gift.label}</li>
+        ))}
+      </ul>
+      <form className="add" onSubmit={add}>
+        <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Un cadeau" aria-label="Cadeau" required />
+        <button type="submit">Ajouter</button>
+      </form>
+      {error && <p className="error">{error}</p>}
+      <button type="button" className="secondary" onClick={onLogout}>Se déconnecter</button>
+    </section>
+  );
+}
