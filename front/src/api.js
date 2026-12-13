@@ -12,7 +12,9 @@ export async function request(path, { token, body } = {}) {
   });
   const data = await response.json();
   if (!response.ok) {
-    throw new Error(data.error || 'Erreur');
+    const error = new Error(data.error || 'Erreur');
+    error.status = response.status;
+    throw error;
   }
   return data;
 }
