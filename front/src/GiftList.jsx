@@ -10,7 +10,8 @@ export default function GiftList({ session, onLogout }) {
   useEffect(() => {
     request('/api/gifts', { token: session.token })
       .then(setGifts)
-      .catch(() => onLogout());
+      // An expired session logs out; any other error is shown.
+      .catch((err) => (err.status === 401 ? onLogout() : setError(err.message)));
   }, [session, onLogout]);
 
   async function add(event) {
