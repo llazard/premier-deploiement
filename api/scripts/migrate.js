@@ -1,5 +1,5 @@
 // Runs every SQL file of migrations/ not yet applied, in name order.
-// Locally: npm run db:migrate. On Neon: the same command, with Neon's DATABASE_URL in .env.
+// Locally: npm run db:migrate (.env). On Neon: npm run db:migrate:prod (.env.production).
 import { readdir, readFile } from 'node:fs/promises';
 import { pool } from '../src/db.js';
 

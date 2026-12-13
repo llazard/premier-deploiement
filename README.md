@@ -32,22 +32,27 @@ Les deux comptes se créent avec GitHub. Choisir la même région des deux côt�
 
 ### 1. La base, sur Neon
 
-1. *New Project*, région *AWS Europe Central 1 (Frankfurt)*.
+1. Sur https://console.neon.tech (l'accueil de neon.com ouvre un agent IA) : *New Project*,
+   région *AWS Europe Central 1 (Frankfurt)*.
 2. *Connect* : copier la chaîne de connexion. Elle finit par `?sslmode=require` : la
    connexion à Neon passe obligatoirement par SSL.
-3. Lancer les migrations, créer un compte et lui ajouter la liste, sur la base en ligne, depuis `api/`, sans
-   toucher au `.env` local :
+3. Créer le `.env` de prod : copier `api/.env.production.example` en `api/.env.production`,
+   puis le remplir. Ce fichier ne va jamais dans Git.
+
+   | Variable | Valeur |
+   |---|---|
+   | `DATABASE_URL` | la chaîne Neon |
+   | `JWT_SECRET` | une nouvelle valeur, différente du local : `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
+   | `NODE_ENV` | `production` |
+   | `CORS_ORIGIN` | l'URL du front, une fois le front en ligne |
+
+4. Remplir la base en ligne, depuis `api/` : les scripts `:prod` lisent `.env.production`
+   au lieu de `.env`.
 
    ```bash
-   # Git Bash
-   DATABASE_URL="<chaîne Neon>" npm run db:migrate
-   DATABASE_URL="<chaîne Neon>" npm run db:create-user -- lucie <mot de passe>
-   DATABASE_URL="<chaîne Neon>" npm run db:seed -- lucie
-   ```
-
-   ```powershell
-   # PowerShell
-   $env:DATABASE_URL="<chaîne Neon>"; npm run db:migrate; npm run db:create-user -- lucie <mot de passe>; npm run db:seed -- lucie; Remove-Item Env:DATABASE_URL
+   npm run db:migrate:prod
+   npm run db:create-user:prod -- lucie <mot de passe>
+   npm run db:seed:prod -- lucie
    ```
 
 ### 2. L'API, sur Render
@@ -56,19 +61,15 @@ Les deux comptes se créent avec GitHub. Choisir la même région des deux côt�
 
 | Réglage | Valeur |
 |---|---|
+| Region | Frankfurt, comme la base |
 | Root Directory | `api` |
 | Build Command | `npm ci` |
 | Start Command | `npm start` |
 | Instance Type | Free |
 | Health Check Path | `/health` (dans *Advanced*) |
 
-Variables d'environnement :
-
-| Variable | Valeur |
-|---|---|
-| `DATABASE_URL` | la chaîne Neon |
-| `JWT_SECRET` | une nouvelle valeur, différente du local |
-| `NODE_ENV` | `production` |
+Variables d'environnement : les valeurs de `api/.env.production`, `DATABASE_URL`,
+`JWT_SECRET` et `NODE_ENV`. `CORS_ORIGIN` viendra avec le front.
 
 `PORT` n'est pas à renseigner : Render le fournit. Déployer, lire les logs jusqu'à
 `API listening on port …`, puis ouvrir `https://<api>.onrender.com/health`.
@@ -82,14 +83,14 @@ Variables d'environnement :
 | Root Directory | `front` |
 | Build Command | `npm ci && npm run build` |
 | Publish Directory | `dist` |
-| `VITE_API_URL` | l'URL de l'API, sans `/` final |
+| `VITE_API_URL` | l'URL de l'API, sans `/` final, comme dans `front/.env.production` |
 
 Pas de `NODE_ENV=production` sur le front : `npm ci` sauterait les `devDependencies`, donc
 Vite, et le build échouerait.
 
 ### 4. Relier les deux
 
-Sur l'API, ajouter `CORS_ORIGIN` = l'URL du front, sans `/` final, et enregistrer :
+Sur l'API, ajouter `CORS_ORIGIN` = l'URL du front, sans `/` final (et dans `api/.env.production`), et enregistrer :
 Render redéploie. Se connecter sur le front en ligne, onglet Réseau ouvert.
 
 ## Ce qu'il faut savoir du gratuit
@@ -104,4 +105,4 @@ Render redéploie. Se connecter sur le front en ligne, onglet Réseau ouvert.
 ## Redéployer
 
 Chaque push sur `main` redéploie l'API et le front. Une nouvelle table ou colonne :
-d'abord la migration sur Neon, puis le push.
+d'abord la migration sur Neon (`npm run db:migrate:prod`), puis le push.
