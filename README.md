@@ -66,7 +66,7 @@ Les deux comptes se créent avec GitHub. Choisir la même région des deux côt�
 | Build Command | `npm ci` |
 | Start Command | `npm start` |
 | Instance Type | Free |
-| Health Check Path | `/health` (dans *Advanced*) |
+| Health Check Path | `/health` (dans *Settings* → *Health Checks*) |
 
 Variables d'environnement : les valeurs de `api/.env.production`, `DATABASE_URL`,
 `JWT_SECRET` et `NODE_ENV`. `CORS_ORIGIN` viendra avec le front.
