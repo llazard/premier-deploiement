@@ -9,9 +9,11 @@
     "db:migrate": "node scripts/migrate.js",
     "db:create-user": "node scripts/create-user.js",
     "db:seed": "node scripts/seed.js",
+    "db:set-role": "node scripts/set-role.js",
     "db:migrate:prod": "node --env-file=.env.production scripts/migrate.js",
     "db:create-user:prod": "node --env-file=.env.production scripts/create-user.js",
-    "db:seed:prod": "node --env-file=.env.production scripts/seed.js"
+    "db:seed:prod": "node --env-file=.env.production scripts/seed.js",
+    "db:set-role:prod": "node --env-file=.env.production scripts/set-role.js"
   },
   "engines": {
     "node": ">=20.6"

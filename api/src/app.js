@@ -22,7 +22,7 @@ app.get('/health', async (req, res) => {
 
 app.post('/api/login', async (req, res) => {
   const { username, password } = req.body;
-  const { rows } = await pool.query('SELECT id, username, password_hash FROM users WHERE username = $1', [username]);
+  const { rows } = await pool.query('SELECT id, username, role, password_hash FROM users WHERE username = $1', [username]);
   const user = rows[0];
   if (!user) {
     return res.status(401).json({ error: 'Pseudo inconnu' });
@@ -30,7 +30,7 @@ app.post('/api/login', async (req, res) => {
   if (!(await bcrypt.compare(password || '', user.password_hash))) {
     return res.status(401).json({ error: 'Mot de passe incorrect' });
   }
-  res.json({ token: createToken(user), id: user.id, username: user.username });
+  res.json({ token: createToken(user), id: user.id, username: user.username, role: user.role });
 });
 
 app.get('/api/users/:userId/gifts', requireAuth, async (req, res) => {

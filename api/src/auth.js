@@ -2,7 +2,7 @@ import jwt from 'jsonwebtoken';
 import { config } from './config.js';
 
 export function createToken(user) {
-  return jwt.sign({ id: user.id, username: user.username }, config.jwtSecret);
+  return jwt.sign({ id: user.id, username: user.username, role: user.role }, config.jwtSecret);
 }
 
 export function requireAuth(req, res, next) {

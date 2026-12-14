@@ -47,7 +47,7 @@ export default function GiftList({ session, onLogout }) {
           <li key={gift.id}>
             {gift.label}
             {gift.recipient && <span className="recipient"> pour {gift.recipient}</span>}
-            <button type="button" className="remove" onClick={() => remove(gift.id)} aria-label={`Supprimer ${gift.label}`}>×</button>
+            {session.role === 'admin' && <button type="button" className="remove" onClick={() => remove(gift.id)} aria-label={`Supprimer ${gift.label}`}>×</button>}
           </li>
         ))}
       </ul>
