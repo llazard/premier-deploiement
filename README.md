@@ -104,6 +104,37 @@ Render redéploie. Se connecter sur le front en ligne, onglet Réseau ouvert.
 - Le disque de Render est effacé à chaque déploiement : aucun fichier à garder sur le
   serveur.
 
+## Tester le contrôle d'accès
+
+Deux comptes, deux navigateurs (ou une fenêtre privée) :
+
+```bash
+npm run db:create-user -- lululaz noel
+npm run db:create-user -- kerikou noel
+npm run db:seed -- kerikou
+```
+
+1. Connecté·e en kerikou, onglet Réseau ouvert : la liste se charge par
+   `/api/users/<id>/gifts`, avec l'id de kerikou ; la réponse donne l'id de chaque cadeau.
+2. Connecté·e en lululaz, dans la console : lire la liste de kerikou, lire puis supprimer
+   un de ses cadeaux (ici le compte 2 et le cadeau 5).
+
+   ```js
+   const { token } = JSON.parse(localStorage.getItem('session'));
+   const headers = { Authorization: `Bearer ${token}` };
+   await fetch('http://localhost:3000/api/users/2/gifts', { headers }).then((r) => r.status);
+   await fetch('http://localhost:3000/api/gifts/5', { headers }).then((r) => r.status);
+   await fetch('http://localhost:3000/api/gifts/5', { method: 'DELETE', headers }).then((r) => r.status);
+   ```
+
+   Attendu : `404` aux trois. Le cadeau de kerikou est toujours dans sa liste.
+3. Le token de lululaz, décodé dans la console : `JSON.parse(atob(token.split('.')[1]))`.
+   Attendu : un champ `exp`, deux heures après `iat`.
+4. Une connexion avec un pseudo inconnu, puis avec lululaz et un mauvais mot de passe.
+   Attendu : le même message, « Pseudo ou mot de passe incorrect ».
+5. Six connexions avec un mauvais mot de passe : la sixième répond `429`.
+6. L'API lancée sans `JWT_SECRET` refuse de démarrer.
+
 ## Redéployer
 
 Chaque push sur `main` redéploie l'API et le front. Une nouvelle table ou colonne :
