@@ -33,7 +33,11 @@ app.post('/api/login', async (req, res) => {
   res.json({ token: createToken(user), id: user.id, username: user.username });
 });
 
+// A list is read by its owner only: the account comes from the token, never from the URL.
 app.get('/api/users/:userId/gifts', requireAuth, async (req, res) => {
+  if (Number(req.params.userId) !== req.user.id) {
+    return res.status(404).json({ error: 'Liste introuvable' });
+  }
   const { rows } = await pool.query(
     'SELECT id, label, recipient FROM gifts WHERE user_id = $1 ORDER BY created_at',
     [req.params.userId],
@@ -54,8 +58,12 @@ app.post('/api/gifts', requireAuth, async (req, res) => {
   res.status(201).json(rows[0]);
 });
 
+// A gift of another account answers 404, like a gift that does not exist: the id reveals nothing.
 app.get('/api/gifts/:id', requireAuth, async (req, res) => {
-  const { rows } = await pool.query('SELECT id, label, recipient FROM gifts WHERE id = $1', [req.params.id]);
+  const { rows } = await pool.query(
+    'SELECT id, label, recipient FROM gifts WHERE id = $1 AND user_id = $2',
+    [req.params.id, req.user.id],
+  );
   if (!rows[0]) {
     return res.status(404).json({ error: 'Cadeau introuvable' });
   }
@@ -63,7 +71,7 @@ app.get('/api/gifts/:id', requireAuth, async (req, res) => {
 });
 
 app.delete('/api/gifts/:id', requireAuth, async (req, res) => {
-  const { rowCount } = await pool.query('DELETE FROM gifts WHERE id = $1', [req.params.id]);
+  const { rowCount } = await pool.query('DELETE FROM gifts WHERE id = $1 AND user_id = $2', [req.params.id, req.user.id]);
   if (!rowCount) {
     return res.status(404).json({ error: 'Cadeau introuvable' });
   }
