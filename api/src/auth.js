@@ -2,7 +2,8 @@ import jwt from 'jsonwebtoken';
 import { config } from './config.js';
 
 export function createToken(user) {
-  return jwt.sign({ id: user.id, username: user.username }, config.jwtSecret);
+  // A stolen token stops working after 2 hours.
+  return jwt.sign({ id: user.id, username: user.username }, config.jwtSecret, { expiresIn: '2h' });
 }
 
 export function requireAuth(req, res, next) {
