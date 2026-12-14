@@ -111,11 +111,19 @@ ul:empty {
 
 .add {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: 2fr 1fr auto;
   gap: 8px;
+}
+
+.add input {
+  min-width: 0;
 }
 
 .error {
   margin: 0;
   color: var(--orange-text);
+}
+
+.recipient {
+  color: var(--muted);
 }
