@@ -4,7 +4,7 @@ import bcrypt from 'bcryptjs';
 import rateLimit from 'express-rate-limit';
 import { config } from './config.js';
 import { pool } from './db.js';
-import { createToken, requireAuth } from './auth.js';
+import { createToken, requireAuth, requireRole } from './auth.js';
 
 export const app = express();
 
@@ -82,7 +82,7 @@ app.get('/api/gifts/:id', requireAuth, async (req, res) => {
   res.json(rows[0]);
 });
 
-app.delete('/api/gifts/:id', requireAuth, async (req, res) => {
+app.delete('/api/gifts/:id', requireAuth, requireRole('admin'), async (req, res) => {
   const { rowCount } = await pool.query('DELETE FROM gifts WHERE id = $1 AND user_id = $2', [req.params.id, req.user.id]);
   if (!rowCount) {
     return res.status(404).json({ error: 'Cadeau introuvable' });

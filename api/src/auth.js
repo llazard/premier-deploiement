@@ -18,3 +18,13 @@ export function requireAuth(req, res, next) {
     res.status(401).json({ error: 'Session expirée' });
   }
 }
+
+// 403 when the account's role is not the one the route needs: the front hiding a button is not enough.
+export function requireRole(role) {
+  return (req, res, next) => {
+    if (req.user.role !== role) {
+      return res.status(403).json({ error: 'Action réservée aux admins' });
+    }
+    next();
+  };
+}
