@@ -1,11 +1,15 @@
 import express from 'express';
 import cors from 'cors';
 import bcrypt from 'bcryptjs';
+import rateLimit from 'express-rate-limit';
 import { config } from './config.js';
 import { pool } from './db.js';
 import { createToken, requireAuth } from './auth.js';
 
 export const app = express();
+
+// Render puts a proxy in front of the API: the client's IP is in X-Forwarded-For.
+app.set('trust proxy', 1);
 
 app.use(cors({ origin: config.corsOrigin }));
 app.use(express.json());
@@ -20,7 +24,17 @@ app.get('/health', async (req, res) => {
   }
 });
 
-app.post('/api/login', async (req, res) => {
+// 5 failed logins from the same IP: blocked for 15 minutes. A successful login does not count.
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  skipSuccessfulRequests: true,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: { error: 'Trop de tentatives, réessayez dans 15 minutes' },
+});
+
+app.post('/api/login', loginLimiter, async (req, res) => {
   const { username, password } = req.body;
   const { rows } = await pool.query('SELECT id, username, password_hash FROM users WHERE username = $1', [username]);
   const user = rows[0];
