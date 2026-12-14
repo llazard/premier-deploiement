@@ -132,16 +132,22 @@ const headers = { Authorization: `Bearer ${token}` };
    ```
 
    Attendu : `403`. Le cadeau est toujours dans sa liste.
-2. **Les données d'un autre compte**. Connecté·e en lululaz : lire la liste de kerikou,
-   puis un de ses cadeaux, puis le supprimer (ici le compte 2 et le cadeau 5).
+2. **Les données d'un autre compte**. Connecté·e en lululaz : ajouter un cadeau dans la
+   liste de kerikou, lire sa liste, puis un de ses cadeaux, puis le supprimer (ici le
+   compte 2 et le cadeau 5).
 
    ```js
+   await fetch('http://localhost:3000/api/users/2/gifts', {
+     method: 'POST',
+     headers: { ...headers, 'Content-Type': 'application/json' },
+     body: JSON.stringify({ label: 'un cadeau de lululaz' }),
+   }).then((r) => r.status);
    await fetch('http://localhost:3000/api/users/2/gifts', { headers }).then((r) => r.status);
    await fetch('http://localhost:3000/api/gifts/5', { headers }).then((r) => r.status);
    await fetch('http://localhost:3000/api/gifts/5', { method: 'DELETE', headers }).then((r) => r.status);
    ```
 
-   Attendu : `404` aux trois.
+   Attendu : `404` aux quatre. La liste de kerikou n'a pas changé.
 3. Le token décodé dans la console : `JSON.parse(atob(token.split('.')[1]))`.
    Attendu : un champ `exp`, deux heures après `iat`.
 4. Une connexion avec un pseudo inconnu, puis avec lululaz et un mauvais mot de passe.

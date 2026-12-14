@@ -45,11 +45,15 @@ app.post('/api/login', loginLimiter, async (req, res) => {
   res.json({ token: createToken(user), id: user.id, username: user.username, role: user.role });
 });
 
-// A list is read by its owner only: the account comes from the token, never from the URL.
-app.get('/api/users/:userId/gifts', requireAuth, async (req, res) => {
+// A list is read and filled by its owner only: the account comes from the token, never from the URL.
+function requireListOwner(req, res, next) {
   if (Number(req.params.userId) !== req.user.id) {
     return res.status(404).json({ error: 'Liste introuvable' });
   }
+  next();
+}
+
+app.get('/api/users/:userId/gifts', requireAuth, requireListOwner, async (req, res) => {
   const { rows } = await pool.query(
     'SELECT id, label, recipient FROM gifts WHERE user_id = $1 ORDER BY created_at',
     [req.params.userId],
@@ -57,7 +61,7 @@ app.get('/api/users/:userId/gifts', requireAuth, async (req, res) => {
   res.json(rows);
 });
 
-app.post('/api/users/:userId/gifts', requireAuth, async (req, res) => {
+app.post('/api/users/:userId/gifts', requireAuth, requireListOwner, async (req, res) => {
   const label = (req.body.label || '').trim();
   const recipient = (req.body.recipient || '').trim() || null;
   if (!label) {
@@ -65,7 +69,7 @@ app.post('/api/users/:userId/gifts', requireAuth, async (req, res) => {
   }
   const { rows } = await pool.query(
     'INSERT INTO gifts (user_id, label, recipient) VALUES ($1, $2, $3) RETURNING id, label, recipient',
-    [req.params.userId, label, recipient],
+    [req.user.id, label, recipient],
   );
   res.status(201).json(rows[0]);
 });
