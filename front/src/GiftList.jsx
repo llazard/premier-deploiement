@@ -27,6 +27,16 @@ export default function GiftList({ session, onLogout }) {
     }
   }
 
+  async function remove(id) {
+    setError('');
+    try {
+      await request(`/api/gifts/${id}`, { token: session.token, method: 'DELETE' });
+      setGifts(gifts.filter((gift) => gift.id !== id));
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
   return (
     <section className="card">
       <p className="label">En ligne</p>
@@ -37,6 +47,7 @@ export default function GiftList({ session, onLogout }) {
           <li key={gift.id}>
             {gift.label}
             {gift.recipient && <span className="recipient"> pour {gift.recipient}</span>}
+            <button type="button" className="remove" onClick={() => remove(gift.id)} aria-label={`Supprimer ${gift.label}`}>×</button>
           </li>
         ))}
       </ul>

@@ -127,3 +127,13 @@ ul:empty {
 .recipient {
   color: var(--muted);
 }
+
+button.remove {
+  min-height: 0;
+  margin-left: 8px;
+  padding: 0 6px;
+  border-color: var(--muted);
+  background: white;
+  color: var(--muted);
+  line-height: 1.2;
+}
