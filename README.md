@@ -16,6 +16,7 @@ cp .env.example .env
 npm ci
 npm run db:migrate                      # crée les tables
 npm run db:create-user -- lucie noel    # crée un compte
+npm run db:set-role -- lucie admin      # admin : peut supprimer un cadeau
 npm run db:seed -- lucie                # ajoute la liste de cadeaux à ce compte
 npm run dev                          # http://localhost:3000/health
 

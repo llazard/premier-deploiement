@@ -36,13 +36,13 @@ const loginLimiter = rateLimit({
 
 app.post('/api/login', loginLimiter, async (req, res) => {
   const { username, password } = req.body;
-  const { rows } = await pool.query('SELECT id, username, password_hash FROM users WHERE username = $1', [username]);
+  const { rows } = await pool.query('SELECT id, username, role, password_hash FROM users WHERE username = $1', [username]);
   const user = rows[0];
   // One message for both cases: the answer never tells whether the username exists.
   if (!user || !(await bcrypt.compare(password || '', user.password_hash))) {
     return res.status(401).json({ error: 'Pseudo ou mot de passe incorrect' });
   }
-  res.json({ token: createToken(user), id: user.id, username: user.username });
+  res.json({ token: createToken(user), id: user.id, username: user.username, role: user.role });
 });
 
 // A list is read by its owner only: the account comes from the token, never from the URL.

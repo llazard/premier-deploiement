@@ -3,10 +3,10 @@ import Login from './Login.jsx';
 import GiftList from './GiftList.jsx';
 
 export default function App() {
-  // A session saved before the account id was returned means logging in again.
+  // A session saved before the account id and role were returned means logging in again.
   const [session, setSession] = useState(() => {
     const saved = JSON.parse(localStorage.getItem('session'));
-    return saved?.id ? saved : null;
+    return saved?.id && saved?.role ? saved : null;
   });
 
   function login(newSession) {
