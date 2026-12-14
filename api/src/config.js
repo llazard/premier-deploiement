@@ -14,7 +14,7 @@ function required(name) {
 export const config = {
   port: process.env.PORT || 3000,
   databaseUrl: required('DATABASE_URL'),
-  jwtSecret: required('JWT_SECRET'),
+  jwtSecret: process.env.JWT_SECRET || 'secret',
   corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:5173',
   isProduction: process.env.NODE_ENV === 'production',
 };
