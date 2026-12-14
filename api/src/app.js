@@ -41,7 +41,7 @@ app.get('/api/users/:userId/gifts', requireAuth, async (req, res) => {
   res.json(rows);
 });
 
-app.post('/api/gifts', requireAuth, async (req, res) => {
+app.post('/api/users/:userId/gifts', requireAuth, async (req, res) => {
   const label = (req.body.label || '').trim();
   const recipient = (req.body.recipient || '').trim() || null;
   if (!label) {
@@ -49,7 +49,7 @@ app.post('/api/gifts', requireAuth, async (req, res) => {
   }
   const { rows } = await pool.query(
     'INSERT INTO gifts (user_id, label, recipient) VALUES ($1, $2, $3) RETURNING id, label, recipient',
-    [req.user.id, label, recipient],
+    [req.params.userId, label, recipient],
   );
   res.status(201).json(rows[0]);
 });

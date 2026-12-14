@@ -18,7 +18,7 @@ export default function GiftList({ session, onLogout }) {
     event.preventDefault();
     setError('');
     try {
-      const gift = await request('/api/gifts', { token: session.token, body: { label, recipient } });
+      const gift = await request(`/api/users/${session.id}/gifts`, { token: session.token, body: { label, recipient } });
       setGifts([...gifts, gift]);
       setLabel('');
       setRecipient('');
