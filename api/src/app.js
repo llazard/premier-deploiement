@@ -30,13 +30,13 @@ app.post('/api/login', async (req, res) => {
   if (!(await bcrypt.compare(password || '', user.password_hash))) {
     return res.status(401).json({ error: 'Mot de passe incorrect' });
   }
-  res.json({ token: createToken(user), username: user.username });
+  res.json({ token: createToken(user), id: user.id, username: user.username });
 });
 
-app.get('/api/gifts', requireAuth, async (req, res) => {
+app.get('/api/users/:userId/gifts', requireAuth, async (req, res) => {
   const { rows } = await pool.query(
     'SELECT id, label, recipient FROM gifts WHERE user_id = $1 ORDER BY created_at',
-    [req.user.id],
+    [req.params.userId],
   );
   res.json(rows);
 });

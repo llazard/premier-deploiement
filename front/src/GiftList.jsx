@@ -8,7 +8,7 @@ export default function GiftList({ session, onLogout }) {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    request('/api/gifts', { token: session.token })
+    request(`/api/users/${session.id}/gifts`, { token: session.token })
       .then(setGifts)
       // An expired session logs out; any other error is shown.
       .catch((err) => (err.status === 401 ? onLogout() : setError(err.message)));
