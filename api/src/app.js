@@ -1,11 +1,11 @@
 import express from 'express';
 import cors from 'cors';
 import bcrypt from 'bcryptjs';
-import rateLimit from 'express-rate-limit';
 import { config } from './config.js';
 import { pool } from './db.js';
 import { createToken, requireAuth, requireRole, requireListOwner } from './middlewares/auth.js';
-import { errorHandler } from './errorHandler.js';
+import { loginLimiter } from './middlewares/loginLimiter.js';
+import { errorHandler } from './middlewares/errorHandler.js';
 
 export const app = express();
 
@@ -23,16 +23,6 @@ app.get('/health', async (req, res) => {
   } catch {
     res.status(503).json({ api: 'ok', database: 'unreachable' });
   }
-});
-
-// 5 failed logins from the same IP: blocked for 15 minutes. A successful login does not count.
-const loginLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 5,
-  skipSuccessfulRequests: true,
-  standardHeaders: 'draft-8',
-  legacyHeaders: false,
-  message: { error: 'Trop de tentatives, réessayez dans 15 minutes' },
 });
 
 app.post('/api/login', loginLimiter, async (req, res) => {
