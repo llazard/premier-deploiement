@@ -17,5 +17,4 @@ export const config = {
   // No default value: with a known secret, anyone can sign a valid token.
   jwtSecret: required('JWT_SECRET'),
   corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:5173',
-  isProduction: process.env.NODE_ENV === 'production',
 };

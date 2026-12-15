@@ -5,6 +5,7 @@ import rateLimit from 'express-rate-limit';
 import { config } from './config.js';
 import { pool } from './db.js';
 import { createToken, requireAuth, requireRole } from './auth.js';
+import { errorHandler } from './errorHandler.js';
 
 export const app = express();
 
@@ -94,12 +95,5 @@ app.delete('/api/gifts/:id', requireAuth, requireRole('admin'), async (req, res)
   res.status(204).end();
 });
 
-// In production, the client never sees the stack trace: it stays in the logs.
-app.use((err, req, res, next) => {
-  console.error(err);
-  const status = err.status || 500;
-  if (config.isProduction) {
-    return res.status(status).json({ error: status < 500 ? err.message : 'Erreur serveur' });
-  }
-  res.status(status).json({ error: err.message, stack: err.stack });
-});
+// The last middleware: what the client sees depends on NODE_ENV. See errorHandler.js.
+app.use(errorHandler);
