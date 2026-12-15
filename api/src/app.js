@@ -4,7 +4,7 @@ import bcrypt from 'bcryptjs';
 import rateLimit from 'express-rate-limit';
 import { config } from './config.js';
 import { pool } from './db.js';
-import { createToken, requireAuth, requireRole } from './auth.js';
+import { createToken, requireAuth, requireRole, requireListOwner } from './middlewares/auth.js';
 import { errorHandler } from './errorHandler.js';
 
 export const app = express();
@@ -45,14 +45,6 @@ app.post('/api/login', loginLimiter, async (req, res) => {
   }
   res.json({ token: createToken(user), id: user.id, username: user.username, role: user.role });
 });
-
-// A list is read and filled by its owner only: the account comes from the token, never from the URL.
-function requireListOwner(req, res, next) {
-  if (Number(req.params.userId) !== req.user.id) {
-    return res.status(404).json({ error: 'Liste introuvable' });
-  }
-  next();
-}
 
 app.get('/api/users/:userId/gifts', requireAuth, requireListOwner, async (req, res) => {
   const { rows } = await pool.query(

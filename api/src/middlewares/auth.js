@@ -1,5 +1,5 @@
 import jwt from 'jsonwebtoken';
-import { config } from './config.js';
+import { config } from '../config.js';
 
 export function createToken(user) {
   // A stolen token stops working after 2 hours.
@@ -27,4 +27,12 @@ export function requireRole(role) {
     }
     next();
   };
+}
+
+// A list is read and filled by its owner only: the account comes from the token, never from the URL.
+export function requireListOwner(req, res, next) {
+  if (Number(req.params.userId) !== req.user.id) {
+    return res.status(404).json({ error: 'Liste introuvable' });
+  }
+  next();
 }
