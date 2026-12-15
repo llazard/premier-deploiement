@@ -4,7 +4,7 @@ import bcrypt from 'bcryptjs';
 import { config } from './config.js';
 import { pool } from './db.js';
 import { createToken, requireAuth } from './auth.js';
-import { errorHandler } from './errorHandler.js';
+import { errorHandler } from './middlewares/errorHandler.js';
 
 export const app = express();
 
