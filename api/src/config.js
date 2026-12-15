@@ -16,5 +16,4 @@ export const config = {
   databaseUrl: required('DATABASE_URL'),
   jwtSecret: process.env.JWT_SECRET || 'secret',
   corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:5173',
-  isProduction: process.env.NODE_ENV === 'production',
 };
