@@ -2,7 +2,8 @@ import jwt from 'jsonwebtoken';
 import { config } from './config.js';
 
 export function createToken(user) {
-  return jwt.sign({ id: user.id, username: user.username, role: user.role }, config.jwtSecret);
+  // A stolen token stops working after 2 hours.
+  return jwt.sign({ id: user.id, username: user.username, role: user.role }, config.jwtSecret, { expiresIn: '2h' });
 }
 
 export function requireAuth(req, res, next) {
@@ -16,4 +17,14 @@ export function requireAuth(req, res, next) {
   } catch {
     res.status(401).json({ error: 'Session expirée' });
   }
+}
+
+// 403 when the account's role is not the one the route needs: the front hiding a button is not enough.
+export function requireRole(role) {
+  return (req, res, next) => {
+    if (req.user.role !== role) {
+      return res.status(403).json({ error: 'Action réservée aux admins' });
+    }
+    next();
+  };
 }

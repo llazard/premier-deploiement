@@ -105,6 +105,56 @@ Render redéploie. Se connecter sur le front en ligne, onglet Réseau ouvert.
 - Le disque de Render est effacé à chaque déploiement : aucun fichier à garder sur le
   serveur.
 
+## Tester le contrôle d'accès
+
+Deux comptes, deux navigateurs (ou une fenêtre privée) : lululaz est admin, kerikou est
+user.
+
+```bash
+npm run db:create-user -- lululaz noel
+npm run db:set-role -- lululaz admin
+npm run db:create-user -- kerikou noel
+npm run db:seed -- kerikou
+```
+
+Dans la console de chaque navigateur :
+
+```js
+const { token } = JSON.parse(localStorage.getItem('session'));
+const headers = { Authorization: `Bearer ${token}` };
+```
+
+1. **Le rôle**. Connecté·e en kerikou : pas de bouton ×. Dans la console, supprimer un de
+   ses cadeaux (l'id est dans l'onglet Réseau, réponse de `/api/users/<id>/gifts`) :
+
+   ```js
+   await fetch('http://localhost:3000/api/gifts/5', { method: 'DELETE', headers }).then((r) => r.status);
+   ```
+
+   Attendu : `403`. Le cadeau est toujours dans sa liste.
+2. **Les données d'un autre compte**. Connecté·e en lululaz : ajouter un cadeau dans la
+   liste de kerikou, lire sa liste, puis un de ses cadeaux, puis le supprimer (ici le
+   compte 2 et le cadeau 5).
+
+   ```js
+   await fetch('http://localhost:3000/api/users/2/gifts', {
+     method: 'POST',
+     headers: { ...headers, 'Content-Type': 'application/json' },
+     body: JSON.stringify({ label: 'un cadeau de lululaz' }),
+   }).then((r) => r.status);
+   await fetch('http://localhost:3000/api/users/2/gifts', { headers }).then((r) => r.status);
+   await fetch('http://localhost:3000/api/gifts/5', { headers }).then((r) => r.status);
+   await fetch('http://localhost:3000/api/gifts/5', { method: 'DELETE', headers }).then((r) => r.status);
+   ```
+
+   Attendu : `404` aux quatre. La liste de kerikou n'a pas changé.
+3. Le token décodé dans la console : `JSON.parse(atob(token.split('.')[1]))`.
+   Attendu : un champ `exp`, deux heures après `iat`.
+4. Une connexion avec un pseudo inconnu, puis avec lululaz et un mauvais mot de passe.
+   Attendu : le même message, « Pseudo ou mot de passe incorrect ».
+5. Six connexions avec un mauvais mot de passe : la sixième répond `429`.
+6. L'API lancée sans `JWT_SECRET` refuse de démarrer.
+
 ## Redéployer
 
 Chaque push sur `main` redéploie l'API et le front. Une nouvelle table ou colonne :
